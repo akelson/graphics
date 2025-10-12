@@ -1,0 +1,135 @@
+#include <SDL.h>
+#include <iostream>
+#include <span>
+#include <array>
+#include "matrix.h"
+#include "primatives.h"
+
+class Canvas
+{
+    public:
+        Canvas(std::span<uint8_t> px, Vector<size_t, 2> size) :
+            px_(px),
+            size_(size)
+        {
+        }
+
+        void set_px(std::array<int, 2> uv)
+        {
+            const size_t inner_stride = 4;
+            const size_t outer_stride = inner_stride * size_(0);
+            const int u = uv[0];
+            const int v = uv[1];
+            px_[u * inner_stride + v * outer_stride + 0] = 0xff; // r
+            px_[u * inner_stride + v * outer_stride + 1] = 0xff; // g
+            px_[u * inner_stride + v * outer_stride + 2] = 0xff; // b
+        }
+
+        template <typename T_Drawable>
+        void draw(const T_Drawable &drawable)
+        {
+            // Loop over every pixel in the canvas
+            for(int u = 0; u < size_(0); u++)
+            for(int v = 0; v < size_(1); v++)
+            {
+                Vector<float, 2> uv = {float(u), float(v)};
+                if (test(drawable, uv)) set_px({u, v});
+            }
+        }
+
+        bool test(const Circle &c, Vector<float, 2> uv)
+        {
+            const int u = uv(0);
+            const int v = uv(1);
+            const int a = (u - c.x0(0));
+            const int b = (v - c.x0(1));
+            const int R = c.R;
+            return (a*a + b*b < R*R);
+        }
+
+        bool test(const Line &l, Vector<float, 2> uv)
+        {
+            return false;
+        }
+
+    private:
+        std::span<uint8_t> px_;
+        Vector<size_t, 2> size_;
+};
+
+int main(int argc, char* args[]) {
+    // Initialize SDL
+    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+        std::cerr << "SDL could not initialize! SDL_Error: " << SDL_GetError() << std::endl;
+        return 1;
+    }
+
+    const size_t width = 640;
+    const size_t height = 480;
+
+    // Create a window
+    SDL_Window* window = SDL_CreateWindow(
+        "SDL2 Hello World",
+        SDL_WINDOWPOS_UNDEFINED,
+        SDL_WINDOWPOS_UNDEFINED,
+        width,
+        height,
+        SDL_WINDOW_SHOWN
+    );
+    if (window == nullptr) {
+        std::cerr << "Window could not be created! SDL_Error: " << SDL_GetError() << std::endl;
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
+    if(!renderer) {
+        fprintf(stderr, "Could not create renderer\n");
+        return 1;
+    }
+
+    SDL_Texture* buffer = SDL_CreateTexture(renderer,
+        SDL_PIXELFORMAT_BGRA8888,
+        SDL_TEXTUREACCESS_STREAMING, 
+        width,
+        height);
+
+    void *p;
+    int pitch;
+    
+    SDL_LockTexture(buffer,
+        NULL,      // NULL means the *whole texture* here.
+        &p,
+        &pitch);
+
+    std::span<uint8_t> pixels(static_cast<uint8_t *>(p), width * height * 4);
+
+    Circle c1{.x0 = {100, 120}, .R = 50};
+
+    Canvas canvas(pixels, {width, height});
+
+    canvas.draw(c1);
+
+    SDL_UnlockTexture(buffer);
+    
+    SDL_RenderCopy(renderer, buffer, NULL, NULL);
+
+    SDL_RenderPresent(renderer);
+
+    // Keep the window open until a quit event
+    bool quit = false;
+    SDL_Event e;
+    while (!quit) {
+        while (SDL_PollEvent(&e) != 0) {
+            if (e.type == SDL_QUIT) {
+                quit = true;
+            }
+        }
+    }
+
+    // Destroy window and quit SDL
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+
+    return 0;
+}
