@@ -23,13 +23,13 @@ struct LineGradualPositiveSlope
 
         const int u = cursor(0);
         ++cursor(0);
-        target_dv_du += dv_du;
-        curr_dv_du(1) += dv_du(1);
 
-        if (target_dv_du(0) > curr_dv_du(0))
+        target_dv += dv_du(0);
+
+        if (target_dv > curr_dv)
         {
             ++cursor(1);
-            curr_dv_du(0) += dv_du(1);
+            curr_dv += dv_du(1);
             done_for_v = true;
         }
         return cursor(0);
@@ -38,8 +38,8 @@ struct LineGradualPositiveSlope
     const Vector<int, 2> dv_du;
 
     Vector<int, 2> cursor;
-    Vector<int, 2> target_dv_du;
-    Vector<int, 2> curr_dv_du;
+    int target_dv{};
+    int curr_dv{};
     bool done_for_v = false;
 };
 

@@ -48,7 +48,7 @@ class Canvas
                 for(int u = -1; u < int(size_(0)); u++)
                 {
                     const int next_u = drawable.find_next_u(u);
-                    if (next_u < 0) break;
+                    if (next_u < 0 || next_u >= size_(1)) break;
                     set_px({next_u, v});
                 }
             }
@@ -76,7 +76,7 @@ int main(int argc, char* args[]) {
         return 1;
     }
 
-    const size_t width = 640;
+    const size_t width = 480;
     const size_t height = 480;
 
     // Create a window
@@ -119,8 +119,8 @@ int main(int argc, char* args[]) {
     Canvas canvas(pixels, {width, height});
 
     auto l1 = rasterizable::LineGradualPositiveSlope{
-        .dv_du = {2, 7},
-        .cursor = {50, 50}
+        .dv_du = {0, 1},
+        .cursor = {0, 20}
     };
 
     canvas.draw2(l1);
