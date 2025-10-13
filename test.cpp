@@ -125,6 +125,13 @@ int main(int argc, char* args[]) {
 
     canvas.draw2(l1);
 
+    auto l2 = rasterizable::LineSteepPositiveSlope{
+        .dv_du = {2, 1},
+        .cursor = {0, 0}
+    };
+
+    canvas.draw2(l2);
+
     SDL_UnlockTexture(buffer);
     
     SDL_RenderCopy(renderer, buffer, NULL, NULL);
