@@ -8,11 +8,14 @@ struct Circle
     Vector<float, 2> x0{};
 };
 
-// A line defined by two endpoints.
-struct Line
+/**
+  * A line segemnt defined by two endpoints.
+  */
+template <typename T>
+struct LineSegment
 {
-    Vector<float, 2> p0{};
-    Vector<float, 2> p1{};
+    Vector<T, 2> p0{};
+    Vector<T, 2> p1{};
 };
 
 // An axis-aligned box defined by its minimum and maximum corners.

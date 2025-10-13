@@ -4,6 +4,7 @@
 #include <array>
 #include "matrix.h"
 #include "primatives.h"
+#include "rasterizable.h"
 
 class Canvas
 {
@@ -20,20 +21,36 @@ class Canvas
             const size_t outer_stride = inner_stride * size_(0);
             const int u = uv[0];
             const int v = uv[1];
-            px_[u * inner_stride + v * outer_stride + 0] = 0xff; // r
+            px_[u * inner_stride + v * outer_stride + 0] = 0xff; // b
             px_[u * inner_stride + v * outer_stride + 1] = 0xff; // g
-            px_[u * inner_stride + v * outer_stride + 2] = 0xff; // b
+            px_[u * inner_stride + v * outer_stride + 2] = 0xff; // r
         }
 
         template <typename T_Drawable>
         void draw(const T_Drawable &drawable)
         {
             // Loop over every pixel in the canvas
-            for(int u = 0; u < size_(0); u++)
             for(int v = 0; v < size_(1); v++)
+            for(int u = 0; u < size_(0); u++)
             {
                 Vector<float, 2> uv = {float(u), float(v)};
                 if (test(drawable, uv)) set_px({u, v});
+            }
+        }
+
+        template <typename T>
+        void draw2(T &drawable)
+        {
+            // Loop over every pixel in the canvas
+            for(int v = 0; v < size_(1); v++)
+            {
+                drawable.init_v(v);
+                for(int u = -1; u < int(size_(0)); u++)
+                {
+                    const int next_u = drawable.find_next_u(u);
+                    if (next_u < 0) break;
+                    set_px({next_u, v});
+                }
             }
         }
 
@@ -45,11 +62,6 @@ class Canvas
             const int b = (v - c.x0(1));
             const int R = c.R;
             return (a*a + b*b < R*R);
-        }
-
-        bool test(const Line &l, Vector<float, 2> uv)
-        {
-            return false;
         }
 
     private:
@@ -104,11 +116,14 @@ int main(int argc, char* args[]) {
 
     std::span<uint8_t> pixels(static_cast<uint8_t *>(p), width * height * 4);
 
-    Circle c1{.x0 = {100, 120}, .R = 50};
-
     Canvas canvas(pixels, {width, height});
 
-    canvas.draw(c1);
+    auto l1 = rasterizable::LineGradualPositiveSlope{
+        .dv_du = {2, 7},
+        .cursor = {50, 50}
+    };
+
+    canvas.draw2(l1);
 
     SDL_UnlockTexture(buffer);
     
