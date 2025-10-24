@@ -1,4 +1,4 @@
-#include "matrix.h"
+#include "linalg/matrix.h"
 
 // Orthographic projection from 3D to 2D
 Vector<float, 2> project(const Matrix<float, 2, 3> &proj, const Vector<float, 3> &v)

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "primatives.h"
+#include "geometry/primatives.h"
 
 namespace rasterizable
 {

@@ -1,5 +1,5 @@
 #pragma once
-#include "matrix.h"
+#include "linalg/matrix.h"
 
 // A circle defined by its radius and center.
 struct Circle

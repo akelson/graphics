@@ -7,22 +7,34 @@ find_package(SDL2 REQUIRED)
 
 add_library(
     linalg
-    matrix.cpp
-    rotation.cpp
+    linalg/rotation.cpp
+    linalg/projection.cpp
+)
+
+target_include_directories(
+    linalg
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}     
 )
 
 add_library(
-    wireframe
-    wireframe.cpp
-    projection.cpp
+    geometry
+    geometry/wireframe.cpp
 )
 
+target_link_libraries(
+    geometry
+    linalg
+)
+
+add_subdirectory(test)
+
 add_executable(
-    test
-    test.cpp)
+    sdl2_demo
+    sdl2_demo.cpp)
 
 target_link_libraries(
-    test
+    sdl2_demo
     linalg
+    geometry
     SDL2::SDL2
 )

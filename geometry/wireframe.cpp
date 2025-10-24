@@ -1,4 +1,4 @@
-#include "matrix.h"
+#include "linalg/matrix.h"
 #include "wireframe.h"
 
 Wireframe<int> cube_wireframe()

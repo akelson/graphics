@@ -2,9 +2,9 @@
 #include <iostream>
 #include <span>
 #include <array>
-#include "matrix.h"
-#include "primatives.h"
-#include "rasterizable.h"
+#include "linalg/matrix.h"
+#include "geometry/primatives.h"
+#include "rasterization/rasterizable.h"
 #include <chrono>
 
 class Canvas

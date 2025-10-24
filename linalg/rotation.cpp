@@ -8,10 +8,8 @@ Matrix<T, 2, 2> rotation_matrix(float theta)
     const float s = sin(theta);
     return
     {
-        {{
-            { c, -s },
-            { s,  c }
-        }}
+        { c, -s },
+        { s,  c }
     };
 }
 
@@ -30,22 +28,18 @@ Matrix<T, 3, 3> rotation_matrix_from_euler(float alpha, float beta, float gamma,
     {
         return
         {
-            {{
-                { c2*c3,               -c2*s3,              s2     },
-                { c1*s3 + s1*s2*c3,   c1*c3 - s1*s2*s3,  -s1*c2 },
-                { s1*s3 - c1*s2*c3,   s1*c3 + c1*s2*s3,   c1*c2 }
-            }}
+            { c2*c3,               -c2*s3,              s2     },
+            { c1*s3 + s1*s2*c3,   c1*c3 - s1*s2*s3,  -s1*c2 },
+            { s1*s3 - c1*s2*c3,   s1*c3 + c1*s2*s3,   c1*c2 }
         };
     }
     else
     {
         return
         {
-            {{
-                { c2*c3,               s1*s2*c3 - c1*s3,   c1*s2*c3 + s1*s3 },
-                { c2*s3,               s1*s2*s3 + c1*c3,   c1*s2*s3 - s1*c3 },
-                { -s2,                 s1*c2,               c1*c2           }
-            }}
+            { c2*c3,               s1*s2*c3 - c1*s3,   c1*s2*c3 + s1*s3 },
+            { c2*s3,               s1*s2*s3 + c1*c3,   c1*s2*s3 - s1*c3 },
+            { -s2,                 s1*c2,               c1*c2           }
         };
     }
 }

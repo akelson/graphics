@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vector>
-#include "matrix.h"
+#include "linalg/matrix.h"
 
 template <typename T>
 struct Wireframe
