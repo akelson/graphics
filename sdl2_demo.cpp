@@ -4,6 +4,7 @@
 #include <array>
 #include "linalg/matrix.h"
 #include "geometry/primatives.h"
+#include "rasterization/scanline.h"
 #include "rasterization/rasterizable.h"
 #include <chrono>
 
@@ -139,23 +140,12 @@ int main(int argc, char* args[]) {
     void *p;
     int pitch;
     
-    auto l1 = rasterizable::LineGradualPositiveSlope{
+    auto l1 = rasterization::scanline::LineGradualPositiveSlope{
         .dv_du = {1, 1},
         .cursor = {20, 20}
     };
 
-    auto l2 = rasterizable::LineSteepPositiveSlope{{
-            .dv_du = {2, 1},
-            .cursor = {0, 0}
-    }};
-
-    auto l3 = rasterizable::LineGradualNegativeSlope{{
-            .dv_du = {-2, 3},
-            .cursor = {400, 0}},
-        .run_length = 1
-    };
-
-    std::vector<rasterizable::LineGradualPositiveSlope> lines(1, l1);
+    std::vector<rasterization::scanline::LineGradualPositiveSlope> lines(1, l1);
     int y = 0;
     //for (auto &line : lines)
     //{
@@ -165,6 +155,14 @@ int main(int argc, char* args[]) {
 
     //    if (y > int(height)) y = 0;
     //}
+
+    LineSegment<int> seg1{
+        .p0 = {50, 40},
+        .p1 = {100, 100}
+    };
+
+    rasterizable::RasterizableLineSegment seg1_raster = 
+        rasterizable::make_rasterizable_line_segment(seg1);
 
     // Keep the window open until a quit event
     bool quit = false;
@@ -181,7 +179,8 @@ int main(int argc, char* args[]) {
 
         Canvas canvas(pixels, {width, height});
 
-        canvas.draw3(lines);
+        //canvas.draw3(lines);
+        rasterize(canvas, seg1_raster);
 
         SDL_UnlockTexture(buffer);
     
