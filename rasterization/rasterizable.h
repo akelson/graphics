@@ -26,6 +26,8 @@ template <typename T_Plotter>
 void rasterize(T_Plotter &plotter, const LineSegment &r)
 {
     const LineSegmentGradual &l = r.line;
+    const bool positive_slope = l.dv_du(0) >= 0;
+    const int dv = positive_slope ? l.dv_du(0) : -l.dv_du(0);
 
     Vector<int, 2> cursor = l.p0;
     int dv_times_n = 0;
@@ -42,10 +44,17 @@ void rasterize(T_Plotter &plotter, const LineSegment &r)
         }
 
         ++cursor(0); // Increment cursor u
-        dv_times_n += l.dv_du(0); // Accumulate dv * n
+        dv_times_n += dv; // Accumulate dv * n
         if (dv_times_n >= l.dv_du(1))
         {
-            ++cursor(1); // Increment cursor v
+            if (positive_slope)
+            {
+                ++cursor(1); // Increment cursor v
+            }
+            else
+            {
+                --cursor(1); // Decrement cursor v
+            }
             dv_times_n -= l.dv_du(1); // subtract du
         }
     }
