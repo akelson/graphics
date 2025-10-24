@@ -18,7 +18,9 @@ struct Vector
 
     template <typename U> Vector<U, N> cast() const
     {
-        return Vector<U, N>{};
+        Vector<U, N> result;
+        std::copy(coeffs.begin(), coeffs.end(), result.coeffs.begin());
+        return result;
     }
 };
 
@@ -70,6 +72,17 @@ Vector<T, N> operator -(const Vector<T, N> &a, const Vector<T, N> &b)
     for (size_t i = 0; i < N; i++)
     {
         result.coeffs[i] = a.coeffs[i] - b.coeffs[i];
+    }
+    return result;
+}
+
+template <typename T, size_t N>
+Vector<T, N> operator *(T scalar, const Vector<T, N> &v)
+{
+    Vector<T, N> result;
+    for (size_t i = 0; i < N; i++)
+    {
+        result.coeffs[i] = scalar * v.coeffs[i];
     }
     return result;
 }

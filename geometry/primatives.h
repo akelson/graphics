@@ -2,7 +2,12 @@
 #include "linalg/matrix.h"
 #include <optional>
 
-// A circle defined by its radius and center.
+namespace geometry::primatives
+{
+
+/**
+ * A circle defined by its radius and center.
+ */
 struct Circle
 {
     float R;
@@ -63,3 +68,5 @@ std::optional<LineSegment<T>> trim_line_segment(const LineSegment<T> &seg, const
     // TODO: Finish 
 }
 #endif
+
+} // end namespace geometry::primatives

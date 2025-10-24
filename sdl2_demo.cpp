@@ -6,6 +6,9 @@
 #include "geometry/primatives.h"
 #include "rasterization/scanline.h"
 #include "rasterization/rasterizable.h"
+#include "rasterization/render.h"
+#include "geometry/wireframe.h"
+#include "linalg/rotation.h"
 #include <chrono>
 
 class Canvas
@@ -19,6 +22,12 @@ class Canvas
 
         void set_px(std::array<int, 2> uv)
         {
+            if (uv[0] < 0 || uv[0] >= static_cast<int>(size_(0)) ||
+                uv[1] < 0 || uv[1] >= static_cast<int>(size_(1)))
+            {
+                return;
+            }
+
             const size_t inner_stride = 4;
             const size_t outer_stride = inner_stride * size_(0);
             const int u = uv[0];
@@ -28,71 +37,9 @@ class Canvas
             px_[u * inner_stride + v * outer_stride + 2] = 0xff; // r
         }
 
-        template <typename T_Drawable>
-        void draw(const T_Drawable &drawable)
+        void clear()
         {
-            // Loop over every pixel in the canvas
-            for(int v = 0; v < size_(1); v++)
-            for(int u = 0; u < size_(0); u++)
-            {
-                Vector<float, 2> uv = {float(u), float(v)};
-                if (test(drawable, uv)) set_px({u, v});
-            }
-        }
-
-        template <typename T>
-        void draw2(T &drawable)
-        {
-            // Loop over every pixel in the canvas
-            for(int v = 0; v < size_(1); v++)
-            {
-                drawable.init_v(v);
-                for(int u = -1; u < int(size_(0)); u++)
-                {
-                    const int next_u = drawable.find_next_u(u);
-                    if (next_u < 0 || next_u >= size_(1)) break;
-                    set_px({next_u, v});
-                    u = next_u - 1;
-                }
-            }
-        }
-
-        template <typename T>
-        void draw3(T drawables)
-        {
-            // Loop over every pixel in the canvas
-            for(int v = 0; v < size_(1); v++)
-            {
-                for (auto &drawable : drawables)
-                {
-                    drawable.init_v(v);
-                }
-                for(int u = -1; u < int(size_(0)); u++)
-                {
-                    int next_u = -1;
-                    for (auto &drawable : drawables)
-                    {
-                        const int candidate_u = drawable.find_next_u(u);
-                        if (candidate_u < next_u && candidate_u >= 0 || next_u < 0)
-                        {
-                            next_u = candidate_u;
-                        }
-                    }
-                    if (next_u < 0 || next_u >= size_(1)) break;
-                    set_px({next_u, v});
-                    u = next_u - 1;
-                }
-            }
-        }
-
-        bool test(const Circle &c, Vector<float, 2> uv)
-        {
-            const int u = uv(0);
-            const int v = uv(1);
-            const int a = (u - c.x0(0));
-            const int b = (v - c.x0(1));
-            const int R = c.R;
-            return (a*a + b*b < R*R);
+            std::fill(px_.begin(), px_.end(), 0);
         }
 
     private:
@@ -140,35 +87,24 @@ int main(int argc, char* args[]) {
     void *p;
     int pitch;
     
-    auto l1 = rasterization::scanline::LineGradualPositiveSlope{
-        .dv_du = {1, 1},
-        .cursor = {20, 20}
-    };
-
-    std::vector<rasterization::scanline::LineGradualPositiveSlope> lines(1, l1);
-    int y = 0;
-    //for (auto &line : lines)
-    //{
-    //    line.cursor = {0, y};
-
-    //    y += 4;
-
-    //    if (y > int(height)) y = 0;
-    //}
-
-    LineSegment<int> seg1{
+    geometry::primatives::LineSegment<int> seg1{
         .p0 = {50, 40},
-        .p1 = {100, 100}
+        .p1 = {200, 250}
     };
 
-    rasterizable::RasterizableLineSegment seg1_raster = 
+    rasterizable::LineSegment seg1_raster = 
         rasterizable::make_rasterizable_line_segment(seg1);
+
+    geometry::Wireframe<float> cube = geometry::cube_wireframe().cast<float>();
+    float cube_size = 50;
+    cube.transform(cube_size * Matrix<float, 3, 3>::Identity());
 
     // Keep the window open until a quit event
     bool quit = false;
     SDL_Event e;
     int frame_count = 0;
     std::chrono::time_point start = std::chrono::high_resolution_clock::now();
+    Vector<float, 3> angle{0.0f, 0.0f, 0.0f};
     while (!quit) {
         SDL_LockTexture(buffer,
             NULL,      // NULL means the *whole texture* here.
@@ -178,9 +114,13 @@ int main(int argc, char* args[]) {
         std::span<uint8_t> pixels(static_cast<uint8_t *>(p), width * height * 4);
 
         Canvas canvas(pixels, {width, height});
+        canvas.clear();
 
-        //canvas.draw3(lines);
-        rasterize(canvas, seg1_raster);
+        auto cube_copy = cube;
+        angle += Vector<float, 3>{0.001f, 0.002f, 0.003f};
+        cube_copy.transform(rotation_matrix_from_euler<float>(angle(0), angle(1), angle(2)));
+        cube_copy.translate(Vector<float, 3>{150.0f, 150.0f, 0.0f});
+        rasterizable::render(canvas, Matrix<float, 2, 3>::Identity(), cube_copy);
 
         SDL_UnlockTexture(buffer);
     

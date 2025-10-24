@@ -3,11 +3,14 @@
 #include <tuple>
 #include "primatives.h"
 
+namespace geometry
+{
+
 /**
  * Returns the direction vector of a line segment from p0 to p1.
  */
 template <typename T>
-Vector<T, 2> direction(const LineSegment<T>& l)
+Vector<T, 2> direction(const primatives::LineSegment<T>& l)
 {
     return l.p1 - l.p0;
 }
@@ -34,10 +37,12 @@ float slope(const Vector<T, 2>& dir)
  * Returns slope and intercept of the line segment in the form y = mx + b.
  */
 template <typename T>
-std::tuple<float, float> slope_intercept(const LineSegment<T>& l)
+std::tuple<float, float> slope_intercept(const primatives::LineSegment<T>& l)
 {
     Vector<T, 2> dir = direction(l);
     float m = slope(dir);
     float b = l.p0(1) - m * l.p0(0);
     return {m, b};
 }
+
+} // end namespace geometry

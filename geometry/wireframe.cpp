@@ -1,6 +1,9 @@
 #include "linalg/matrix.h"
 #include "wireframe.h"
 
+namespace geometry
+{
+
 Wireframe<int> cube_wireframe()
 {
     return Wireframe<int>
@@ -49,3 +52,5 @@ Wireframe<int> pyramid_wireframe()
     template struct Wireframe<T>;
 
 INSTANTIATE(float);
+
+} // end namespace geometry

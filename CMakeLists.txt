@@ -26,6 +26,16 @@ target_link_libraries(
     linalg
 )
 
+add_library(
+    rasterization
+    rasterization/rasterizable.cpp
+)
+
+target_link_libraries(
+    rasterization
+    geometry
+)
+
 add_subdirectory(test)
 
 add_executable(
@@ -34,7 +44,6 @@ add_executable(
 
 target_link_libraries(
     sdl2_demo
-    linalg
-    geometry
+    rasterization
     SDL2::SDL2
 )

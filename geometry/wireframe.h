@@ -2,6 +2,11 @@
 
 #include <vector>
 #include "linalg/matrix.h"
+#include "geometry/geometry.h"
+#include <span>
+
+namespace geometry
+{
 
 template <typename T>
 struct Wireframe
@@ -25,6 +30,7 @@ struct Wireframe
         }
     }
 
+    // TODO: Delete
     template <typename U>
     Wireframe<U> cast() const
     {
@@ -41,3 +47,5 @@ struct Wireframe
 
 Wireframe<int> cube_wireframe();
 Wireframe<int> pyramid_wireframe();
+
+} // end namespace geometry
