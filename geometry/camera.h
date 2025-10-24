@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GEOMETRY_CAMERA_H
+#define GEOMETRY_CAMERA_H
 
 #include "linalg/matrix.h"
 
@@ -16,3 +17,5 @@ Matrix<float, 3, 4> create_camera_matrix(float fx, float fy, float cx, float cy)
 }
 
 };
+
+#endif // GEOMETRY_CAMERA_H

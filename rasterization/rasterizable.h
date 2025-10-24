@@ -1,4 +1,5 @@
-#pragma once
+#ifndef RASTERIZATION_RASTERIZABLE_H
+#define RASTERIZATION_RASTERIZABLE_H
 
 #include "geometry/primatives.h"
 #include "geometry/geometry.h"
@@ -61,3 +62,5 @@ void rasterize(T_Plotter &plotter, const LineSegment &r)
 }
 
 }
+
+#endif // RASTERIZATION_RASTERIZABLE_H

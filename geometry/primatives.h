@@ -1,4 +1,6 @@
-#pragma once
+#ifndef GEOMETRY_PRIMATIVES_H
+#define GEOMETRY_PRIMATIVES_H
+
 #include "linalg/matrix.h"
 #include <optional>
 
@@ -70,3 +72,5 @@ std::optional<LineSegment<T>> trim_line_segment(const LineSegment<T> &seg, const
 #endif
 
 } // end namespace geometry::primatives
+
+#endif // GEOMETRY_PRIMATIVES_H

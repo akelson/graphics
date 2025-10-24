@@ -96,9 +96,9 @@ int main(int argc, char* args[]) {
     rasterizable::LineSegment seg1_raster = 
         rasterizable::make_rasterizable_line_segment(seg1);
 
-    geometry::Wireframe<float> cube = geometry::cube_wireframe().cast<float>();
+    geometry::Wireframe<float> obj1 = geometry::cube_wireframe().cast<float>();
     float cube_size = 50;
-    cube.transform(cube_size/2 * Matrix<float, 3, 3>::Identity());
+    obj1.transform(cube_size/2 * Matrix<float, 3, 3>::Identity());
 
     Matrix<float, 3, 4> camera_matrix = 
         geometry::create_camera_matrix(300.0f, 300.0f, 240.0f, 240.0f);
@@ -120,11 +120,11 @@ int main(int argc, char* args[]) {
         Canvas canvas(pixels, {width, height});
         canvas.clear();
 
-        auto cube_copy = cube;
+        auto obj_copy = obj1;
         angle += Vector<float, 3>{0.001f, 0.002f, 0.003f};
-        cube_copy.transform(rotation_matrix_from_euler<float>(angle(0), angle(1), angle(2)));
-        cube_copy.translate(Vector<float, 3>{0, 0, 100.0f});
-        rasterizable::render(canvas, camera_matrix, cube_copy);
+        obj_copy.transform(rotation_matrix_from_euler<float>(angle(0), angle(1), angle(2)));
+        obj_copy.translate(Vector<float, 3>{0, 0, 100.0f});
+        rasterizable::render(canvas, camera_matrix, obj_copy);
 
         SDL_UnlockTexture(buffer);
     

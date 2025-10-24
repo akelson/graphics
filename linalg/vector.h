@@ -1,4 +1,5 @@
-#pragma once
+#ifndef LINALG_VECTOR_H
+#define LINALG_VECTOR_H
 
 #include <array>
 
@@ -113,3 +114,5 @@ void operator -=(Vector<T, N> &a, const Vector<T, N> &b)
         a.coeffs[i] -= b.coeffs[i];
     }
 }
+
+#endif // LINALG_VECTOR_H

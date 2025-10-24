@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GEOMETRY_GEOMETRY_H
+#define GEOMETRY_GEOMETRY_H
 
 #include <tuple>
 #include "primatives.h"
@@ -46,3 +47,5 @@ std::tuple<float, float> slope_intercept(const primatives::LineSegment<T>& l)
 }
 
 } // end namespace geometry
+
+#endif // GEOMETRY_GEOMETRY_H

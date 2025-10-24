@@ -1,3 +1,6 @@
+#ifndef RASTERIZATION_RENDER_H
+#define RASTERIZATION_RENDER_H
+
 #include "rasterization/rasterizable.h"
 #include "geometry/wireframe.h"
 #include "linalg/projection.h"
@@ -26,3 +29,5 @@ void render(T_Plotter &plotter, const T_ProjectionMatrix &m, const geometry::Wir
 }
 
 } // end namespace rasterizable
+
+#endif // RASTERIZATION_RENDER_H

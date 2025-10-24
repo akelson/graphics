@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GEOMETRY_WIREFRAME_H
+#define GEOMETRY_WIREFRAME_H
 
 #include <vector>
 #include "linalg/matrix.h"
@@ -49,3 +50,5 @@ Wireframe<int> cube_wireframe();
 Wireframe<int> pyramid_wireframe();
 
 } // end namespace geometry
+
+#endif // GEOMETRY_WIREFRAME_H

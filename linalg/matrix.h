@@ -1,4 +1,5 @@
-#pragma once
+#ifndef LINALG_MATRIX_H
+#define LINALG_MATRIX_H
 
 #include <array>
 #include "linalg/vector.h"
@@ -108,3 +109,5 @@ Matrix<T, N, N> DiagonalMatrix(const Vector<T, N> &v)
     }
     return result;
 }
+
+#endif // LINALG_MATRIX_H

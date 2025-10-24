@@ -1,4 +1,5 @@
-#pragma once
+#ifndef RASTERIZATION_SCANLINE_H
+#define RASTERIZATION_SCANLINE_H
 
 #include "geometry/primatives.h"
 
@@ -146,3 +147,5 @@ struct LineGradualNegativeSlope : public LineBase
 };
 
 }
+
+#endif // RASTERIZATION_SCANLINE_H
