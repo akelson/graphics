@@ -5,6 +5,7 @@
 #include "matrix.h"
 #include "primatives.h"
 #include "rasterizable.h"
+#include <chrono>
 
 class Canvas
 {
@@ -50,6 +51,35 @@ class Canvas
                     const int next_u = drawable.find_next_u(u);
                     if (next_u < 0 || next_u >= size_(1)) break;
                     set_px({next_u, v});
+                    u = next_u - 1;
+                }
+            }
+        }
+
+        template <typename T>
+        void draw3(T drawables)
+        {
+            // Loop over every pixel in the canvas
+            for(int v = 0; v < size_(1); v++)
+            {
+                for (auto &drawable : drawables)
+                {
+                    drawable.init_v(v);
+                }
+                for(int u = -1; u < int(size_(0)); u++)
+                {
+                    int next_u = -1;
+                    for (auto &drawable : drawables)
+                    {
+                        const int candidate_u = drawable.find_next_u(u);
+                        if (candidate_u < next_u && candidate_u >= 0 || next_u < 0)
+                        {
+                            next_u = candidate_u;
+                        }
+                    }
+                    if (next_u < 0 || next_u >= size_(1)) break;
+                    set_px({next_u, v});
+                    u = next_u - 1;
                 }
             }
         }
@@ -109,39 +139,66 @@ int main(int argc, char* args[]) {
     void *p;
     int pitch;
     
-    SDL_LockTexture(buffer,
-        NULL,      // NULL means the *whole texture* here.
-        &p,
-        &pitch);
+    auto l1 = rasterizable::LineGradualPositiveSlope{{
+            .dv_du = {0, 1},
+            .cursor = {0, 20}
+    }};
 
-    std::span<uint8_t> pixels(static_cast<uint8_t *>(p), width * height * 4);
+    auto l2 = rasterizable::LineSteepPositiveSlope{{
+            .dv_du = {2, 1},
+            .cursor = {0, 0}
+    }};
 
-    Canvas canvas(pixels, {width, height});
-
-    auto l1 = rasterizable::LineGradualPositiveSlope{
-        .dv_du = {0, 1},
-        .cursor = {0, 20}
+    auto l3 = rasterizable::LineGradualNegativeSlope{{
+            .dv_du = {-2, 3},
+            .cursor = {400, 0}},
+        .run_length = 1
     };
 
-    canvas.draw2(l1);
+    std::vector<rasterizable::LineGradualPositiveSlope> lines(100, l1);
+    int y = 0;
+    for (auto &line : lines)
+    {
+        line.cursor = {0, y};
 
-    auto l2 = rasterizable::LineSteepPositiveSlope{
-        .dv_du = {2, 1},
-        .cursor = {0, 0}
-    };
+        y += 4;
 
-    canvas.draw2(l2);
-
-    SDL_UnlockTexture(buffer);
-    
-    SDL_RenderCopy(renderer, buffer, NULL, NULL);
-
-    SDL_RenderPresent(renderer);
+        if (y > int(height)) y = 0;
+    }
 
     // Keep the window open until a quit event
     bool quit = false;
     SDL_Event e;
+    int frame_count = 0;
+    std::chrono::time_point start = std::chrono::high_resolution_clock::now();
     while (!quit) {
+        SDL_LockTexture(buffer,
+            NULL,      // NULL means the *whole texture* here.
+            &p,
+            &pitch);
+
+        std::span<uint8_t> pixels(static_cast<uint8_t *>(p), width * height * 4);
+
+        Canvas canvas(pixels, {width, height});
+
+        canvas.draw3(lines);
+
+        SDL_UnlockTexture(buffer);
+    
+        SDL_RenderCopy(renderer, buffer, NULL, NULL);
+
+        SDL_RenderPresent(renderer);
+
+        frame_count++;
+        std::chrono::time_point cur = std::chrono::high_resolution_clock::now();
+
+        if (cur - start > std::chrono::seconds(5)) {
+            std::chrono::duration<double> elapsed = cur - start;
+            std::cout << "FPS: " << frame_count / elapsed.count() << "\n";
+            start = cur;
+            frame_count = 0;
+        }
+
         while (SDL_PollEvent(&e) != 0) {
             if (e.type == SDL_QUIT) {
                 quit = true;
