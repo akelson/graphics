@@ -139,10 +139,10 @@ int main(int argc, char* args[]) {
     void *p;
     int pitch;
     
-    auto l1 = rasterizable::LineGradualPositiveSlope{{
-            .dv_du = {0, 1},
-            .cursor = {0, 20}
-    }};
+    auto l1 = rasterizable::LineGradualPositiveSlope{
+        .dv_du = {1, 1},
+        .cursor = {20, 20}
+    };
 
     auto l2 = rasterizable::LineSteepPositiveSlope{{
             .dv_du = {2, 1},
@@ -155,16 +155,16 @@ int main(int argc, char* args[]) {
         .run_length = 1
     };
 
-    std::vector<rasterizable::LineGradualPositiveSlope> lines(100, l1);
+    std::vector<rasterizable::LineGradualPositiveSlope> lines(1, l1);
     int y = 0;
-    for (auto &line : lines)
-    {
-        line.cursor = {0, y};
+    //for (auto &line : lines)
+    //{
+    //    line.cursor = {0, y};
 
-        y += 4;
+    //    y += 4;
 
-        if (y > int(height)) y = 0;
-    }
+    //    if (y > int(height)) y = 0;
+    //}
 
     // Keep the window open until a quit event
     bool quit = false;

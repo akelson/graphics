@@ -7,6 +7,10 @@ namespace rasterizable
 
 struct LineBase
 {
+    const Vector<int, 2> dv_du;
+    Vector<int, 2> cursor;
+    bool done_for_v = false;
+
     void init_v(size_t v)
     {
         if (v < cursor(1))
@@ -16,37 +20,73 @@ struct LineBase
         }
         done_for_v = false;
     }
+};
 
+/**
+ * Line with positive gradual slope.
+ * 
+ * To avoid floating point arithmetic and division the slope is stored as
+ * a ratio.
+ * 
+ * Each scanline should contain n pixels and since n is not necessarily a whole
+ * number the actual number of pixels plotted might change from scanline to scanline.
+ * 
+ * (n/1) = (du/dv) => dv * n = du
+ * 
+ * As we plot pixels across along the scanline we accumulate the quanity dv * n.
+ * Initially dv * n < du, when dv * n >= du it is time to increment v becore
+ * continuing. The quantity dv * dn is then decreased by du.
+ */
+struct LineGradualPositiveSlope
+{
     const Vector<int, 2> dv_du;
     Vector<int, 2> cursor;
     bool done_for_v = false;
-};
 
-struct LineGradualPositiveSlope : public LineBase
-{
+    // Accumulated dv * n
+    int dv_times_n{};
+    
+    /**
+     * Initialize rasterization for the current raster line v.
+     */
+    void init_v(size_t v)
+    {
+        // If the cursor starts after the current v then there is nothing to do for
+        // this raster line.
+        if (v < cursor(1))
+        {
+            done_for_v = true;
+            return;
+        }
+        done_for_v = false;
+    }
+
+    /**
+     * Find the next u that should be plotted.
+     */
     int find_next_u(int cur_u)
     {
         if (done_for_v) return -1;
 
         ++cursor(0); // Increment cursor u
-        target_dv += dv_du(0);
+        dv_times_n += dv_du(0); // Accumulate dv * n
 
-        if (target_dv > curr_dv)
+        if (dv_times_n >= dv_du(0))
         {
             ++cursor(1); // Increment cursor v
-            curr_dv += dv_du(1);
+            dv_times_n -= dv_du(1); // subtract du
             done_for_v = true;
         }
 
         return cursor(0);
     }
-
-    int target_dv{};
-    int curr_dv{};
 };
 
 struct LineSteepPositiveSlope : public LineBase
 {
+    int target_du{};
+    int curr_du{};
+
     int find_next_u(int cur_u)
     {
         if (done_for_v) return -1;
@@ -63,14 +103,16 @@ struct LineSteepPositiveSlope : public LineBase
         done_for_v = true;
         return cursor(0);
     }
-
-    int target_du{};
-    int curr_du{};
 };
 
 struct LineGradualNegativeSlope : public LineBase
 {
+    int curr_run_n{};
+    int run_length{};
+    int target_du{};
+    int curr_du{};
     int find_next_u(int cur_u)
+
     {
         if (done_for_v) return -1;
 
@@ -101,11 +143,6 @@ struct LineGradualNegativeSlope : public LineBase
 
         return cursor(0);
     }
-
-    int curr_run_n{};
-    int run_length{};
-    int target_du{};
-    int curr_du{};
 };
 
 }
