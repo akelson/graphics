@@ -8,6 +8,7 @@
 #include "rasterization/rasterizable.h"
 #include "rasterization/render.h"
 #include "geometry/wireframe.h"
+#include "geometry/camera.h"
 #include "linalg/rotation.h"
 #include <chrono>
 
@@ -97,7 +98,10 @@ int main(int argc, char* args[]) {
 
     geometry::Wireframe<float> cube = geometry::cube_wireframe().cast<float>();
     float cube_size = 50;
-    cube.transform(cube_size * Matrix<float, 3, 3>::Identity());
+    cube.transform(cube_size/2 * Matrix<float, 3, 3>::Identity());
+
+    Matrix<float, 3, 4> camera_matrix = 
+        geometry::create_camera_matrix(300.0f, 300.0f, 240.0f, 240.0f);
 
     // Keep the window open until a quit event
     bool quit = false;
@@ -119,8 +123,8 @@ int main(int argc, char* args[]) {
         auto cube_copy = cube;
         angle += Vector<float, 3>{0.001f, 0.002f, 0.003f};
         cube_copy.transform(rotation_matrix_from_euler<float>(angle(0), angle(1), angle(2)));
-        cube_copy.translate(Vector<float, 3>{150.0f, 150.0f, 0.0f});
-        rasterizable::render(canvas, Matrix<float, 2, 3>::Identity(), cube_copy);
+        cube_copy.translate(Vector<float, 3>{0, 0, 100.0f});
+        rasterizable::render(canvas, camera_matrix, cube_copy);
 
         SDL_UnlockTexture(buffer);
     

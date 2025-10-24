@@ -53,35 +53,6 @@ struct Matrix
     array_2d<T, N, M> coeffs;
 };
 
-template <typename T, size_t N>
-Matrix<T, N, N> DiagonalMatrix(const Vector<T, N> &v);
-
-template <typename T, size_t N>
-Matrix<T, N, N> DiagonalMatrix(const Vector<T, N> &v)
-{
-    Matrix<T, N, N> result = Matrix<T, N, N>::Zeros();
-    for (size_t i = 0; i < N; i++)
-    {
-        result(i, i) = v(i);
-    }
-    return result;
-}
-
-template <typename T, size_t N, size_t M>
-Vector<T, N> operator *(const Matrix<T, N, M> &a, const Vector<T, N> &b);
-
-template <typename T, size_t N, size_t M>
-Matrix<T, N, M> operator *(T scalar, const Matrix<T, N, M> &m)
-{
-    Matrix<T, N, M> result{};
-    for (size_t i = 0; i < N; i++)
-    for (size_t j = 0; j < M; j++)
-    {
-        result.coeffs[i][j] = scalar * m.coeffs[i][j];
-    }
-    return result;
-}
-
 template <typename T, size_t N, size_t M>
 const T & Matrix<T, N, M>::operator ()(size_t i, size_t j) const
 {
@@ -94,17 +65,46 @@ T & Matrix<T, N, M>::operator ()(size_t i, size_t j)
     return coeffs[i][j];
 }
 
+// Scalar multiplication
 template <typename T, size_t N, size_t M>
-Vector<T, N> operator *(const Matrix<T, N, M> &a, const Vector<T, N> &b)
+Matrix<T, N, M> operator *(T scalar, const Matrix<T, N, M> &m)
 {
-    Vector<T, N> result;
+    Matrix<T, N, M> result{};
+    for (size_t i = 0; i < N; i++)
+    for (size_t j = 0; j < M; j++)
+    {
+        result.coeffs[i][j] = scalar * m.coeffs[i][j];
+    }
+    return result;
+}
+
+// Matrix-vector multiplication
+template <typename T, size_t N, size_t M>
+Vector<T, N> operator *(const Matrix<T, N, M> &a, const Vector<T, M> &b)
+{
+    Vector<T, N> result{};
     for (size_t i = 0; i < N; i++)
     {
-        result.coeffs[i] = 0;
+        T sum = 0;
         for (size_t j = 0; j < M; j++)
         {
-            result.coeffs[i] += a.coeffs[i][j] * b.coeffs[j];
+            sum += a(i, j) * b(j);
         }
+        result(i) = sum;
+    }
+    return result;
+}
+
+template <typename T, size_t N>
+Matrix<T, N, N> DiagonalMatrix(const Vector<T, N> &v);
+
+template <typename T, size_t N>
+Matrix<T, N, N> DiagonalMatrix(const Vector<T, N> &v)
+{
+    Matrix<T, N, N> result = Matrix<T, N, N>::Zeros();
+    for (size_t i = 0; i < N; i++)
+    {
+        result(i, i) = v(i);
     }
     return result;
 }
